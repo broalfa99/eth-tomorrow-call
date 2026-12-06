@@ -18,11 +18,17 @@ ENTRY = (
 
 
 def main() -> None:
+    # Gate: the entry must be 1-600 chars of UTF-8 text, not only whitespace.
+    assert 1 <= len(ENTRY) <= 600, f"entry is {len(ENTRY)} chars, outside 1-600"
+    assert ENTRY.strip(), "entry must not be only whitespace"
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
+    # Round-trip verification: what was written must read back exactly.
+    with open(path, encoding="utf-8") as f:
+        assert f.read() == ENTRY + "\n", "round-trip mismatch"
     print(f"wrote {path} ({len(ENTRY)} chars)")
 
 
